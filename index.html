@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ribilanciamento PAC senza vendere: calcolatore gratuito per ETF</title>
+<link rel="canonical" href="https://lucaserafini4l-bit.github.io/pac-ribilancia/">
+<meta property="og:title" content="Ribilanciamento PAC senza vendere">
+<meta property="og:description" content="Calcolatore gratuito delle nuove rate del tuo PAC in ETF.">
+<meta property="og:url" content="https://lucaserafini4l-bit.github.io/pac-ribilancia/">
+<meta name="description" content="Calcola le nuove rate mensili del tuo PAC per tornare all'asset allocation originale senza vendere quote.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<h1>Ribilancia il tuo PAC senza vendere</h1>
+
+<section class="consigli">
+<h2>Prima di iniziare con ETF e PAC</h2>
+<ol>
+<li><b>Tieni da parte i soldi che potrebbero servirti presto.</b> Un orizzonte lungo non elimina i rischi: riduce soprattutto quello di dover vendere a prezzi bassi per bisogno di liquidità. [<a href="https://www.consob.it/web/investor-education/orizzonte-temporale">CONSOB, orizzonte temporale</a>]</li>
+<li><b>Definisci per quanto tempo investi e quanto rischio reggi</b> prima di scegliere gli strumenti: a rendimenti attesi più alti corrisponde più rischio. [<a href="https://www.consob.it/web/investor-education/il-percorso-per-l-investimento">CONSOB, il percorso per l'investimento</a>]</li>
+<li><b>Diversifica.</b> Riduce il rischio complessivo, ma non lo elimina. [<a href="https://www.consob.it/web/investor-education/hai-deciso-di-investire-cosa-devi-fare-">CONSOB, hai deciso di investire</a>]</li>
+<li><b>Controlla tutti i costi</b> (del fondo e del broker, anche sulla singola rata): nel tempo riducono il rendimento netto. [<a href="https://www.esma.europa.eu/sites/default/files/2025-11/Factsheet_Total_fund_costs_-_Key_elements_you_need_to_know_before_investing.pdf">ESMA, costi totali dei fondi</a>]</li>
+<li><b>Leggi il documento informativo (KID)</b> e, se restano dubbi, non investire. [<a href="https://www.consob.it/web/investor-education/il-percorso-per-l-investimento">CONSOB</a>]</li>
+<li><b>Verifica che l'intermediario sia autorizzato</b> negli elenchi ufficiali e diffida di rendimenti alti o garantiti. [<a href="https://www.consob.it/web/consob/avvisi-per-i-risparmiatori">CONSOB, avvisi</a>]</li>
+<li><b>Il PAC non garantisce un guadagno e non protegge dalle perdite:</b> è un modo di investire a rate. Il rischio dipende dagli strumenti che compri. [<a href="https://www.money.it/Piano-di-Accumulo-Capitale-cos-e-come-funziona-vantaggi-rischi-guida">Money.it, guida al PAC</a>]</li>
+</ol>
+</section>
+
+<section>
+<h2>Come si usa</h2>
+<ol>
+<li>Inserisci per ogni strumento ISIN, nome, percentuale originale e attuale (ognuna delle due colonne deve sommare a 100).</li>
+<li>Inserisci valore del portafoglio, rata mensile totale, mesi e soglia, poi premi “Calcola le nuove rate”.</li>
+<li>Imposta le nuove rate sul tuo broker e, finiti i mesi indicati, torna alle rate originali.</li>
+<li>Per ritrovare il portafoglio: crea un account, premi “Salva portafoglio” e, se vuoi un file di riserva, “Salva in cartella”.</li>
+</ol>
+<p><a href="https://github.com/lucaserafini4l-bit/pac-ribilancia#readme">Istruzioni complete</a> · <a href="https://github.com/lucaserafini4l-bit">Il mio profilo GitHub</a></p>
+</section>
+
+<section id="conto">
+<h2>I tuoi portafogli</h2>
+<p>Crea un account per salvarli: restano cifrati con la tua password, solo su questo dispositivo. <b>La password non si può recuperare.</b> Il calcolatore funziona anche senza account.</p>
+<div id="accesso">
+<div class="dati">
+<label>Nome utente<input id="utente" autocomplete="username" maxlength="40"></label>
+<label>Password (almeno 8 caratteri)<input id="password" type="password" autocomplete="current-password"></label>
+<label>Ripeti password (solo per creare l'account)<input id="password2" type="password" autocomplete="new-password"></label>
+</div>
+<button type="button" id="accedi">Accedi</button>
+<button type="button" id="crea">Crea account</button>
+<button type="button" id="rimuovi">Elimina account da questo browser</button>
+<p><label>Oppure carica il tuo file salvato (prima scrivi nome utente e password)<input id="file" type="file" accept=".json,application/json"></label></p>
+</div>
+<div id="area" hidden>
+<p>Sei entrato come <b id="chi"></b>.</p>
+<div class="dati">
+<label>Portafogli salvati<select id="elenco"></select></label>
+<label>Nome del portafoglio<input id="nomePortafoglio" maxlength="60"></label>
+</div>
+<button type="button" id="salva">Salva portafoglio</button>
+<button type="button" id="esporta">Salva in cartella</button>
+<button type="button" id="elimina">Elimina</button>
+<button type="button" id="esci">Esci</button>
+</div>
+<p id="stato" role="status"></p>
+</section>
+
+<h2>Calcolatore</h2>
+<form id="modulo" novalidate>
+<div class="scorri">
+<table id="strumenti">
+<thead><tr><th>ISIN</th><th>Strumento</th><th>Originale %</th><th>Attuale %</th><th></th></tr></thead>
+<tbody></tbody>
+</table>
+</div>
+<p><button type="button" id="aggiungi">+ Aggiungi strumento</button></p>
+<div class="dati">
+<label>Valore attuale del portafoglio (€)<input id="valore" inputmode="decimal" value="10.000"></label>
+<label>Rata mensile totale del PAC (€)<input id="rata" inputmode="decimal" value="300"></label>
+<label>In quanti mesi vuoi riequilibrare<input id="mesi" inputmode="numeric" value="12"></label>
+<label>Non intervenire se lo scostamento è entro (punti %)<input id="soglia" inputmode="decimal" value="2"></label>
+</div>
+<button type="submit">Calcola le nuove rate</button>
+</form>
+
+<section id="risultato" hidden aria-live="polite">
+<h2>Risultato</h2>
+<div id="sintesi"></div>
+<div class="scorri"><table id="esito"></table></div>
+</section>
+
+<footer>
+<p><b>Ipotesi:</b> prezzi costanti, rata totale invariata, rate attuali divise come l'allocazione originale. Non considera commissioni, importi minimi per ordine, quote intere o imposte. Se i mercati si muovono, ripeti il calcolo ogni pochi mesi. La soglia di 2 punti è un valore di partenza modificabile, non una regola.</p>
+<p>Strumento didattico, non è consulenza finanziaria. I dati restano sul tuo dispositivo: la pagina non li invia a nessuno. Cifratura AES-GCM con chiave derivata dalla password (PBKDF2, 600.000 iterazioni, <a href="https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html">indicazione OWASP</a>). Fonti dei consigli individuate il 22/12/2026.</p>
+</footer>
+<script src="core.js"></script>
+<script src="app.js"></script>
+<script src="vault.js"></script>
+<script src="account.js"></script>
+</body>
+</html>
