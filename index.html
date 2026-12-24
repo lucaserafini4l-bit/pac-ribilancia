@@ -68,6 +68,13 @@
 </section>
 
 <h2>Calcolatore</h2>
+<section id="ricerca" hidden>
+<label>Cerca un ETF o ETC per nome o ISIN (almeno 3 caratteri)<input id="cerca" type="search" autocomplete="off" maxlength="80"></label>
+<p id="esitoRicerca" role="status"></p>
+<ul id="risultatiRicerca"></ul>
+<p id="infoCatalogo" class="nota"></p>
+</section>
+<p>Non conosci l’ISIN? <a href="https://www.justetf.com/it/search.html?search=ETFS" target="_blank" rel="noopener noreferrer">Cercalo su justETF</a>. Il link “Scheda justETF” sotto ogni ISIN apre costi, indice e composizione (sito esterno).</p>
 <form id="modulo" novalidate>
 <div class="scorri">
 <table id="strumenti">
@@ -93,11 +100,13 @@
 
 <footer>
 <p><b>Ipotesi:</b> prezzi costanti, rata totale invariata, rate attuali divise come l'allocazione originale. Non considera commissioni, importi minimi per ordine, quote intere o imposte. Se i mercati si muovono, ripeti il calcolo ogni pochi mesi. La soglia di 2 punti è un valore di partenza modificabile, non una regola.</p>
-<p>Strumento didattico, non è consulenza finanziaria. I dati restano sul tuo dispositivo: la pagina non li invia a nessuno. Cifratura AES-GCM con chiave derivata dalla password (PBKDF2, 600.000 iterazioni, <a href="https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html">indicazione OWASP</a>). Fonti dei consigli individuate il 22/12/2026.</p>
+<p>Strumento didattico, non è consulenza finanziaria. I dati restano sul tuo dispositivo: la pagina non li invia a nessuno. I link a justETF si aprono solo se li clicchi e passano solo l’ISIN. Cifratura AES-GCM con chiave derivata dalla password (PBKDF2, 600.000 iterazioni, <a href="https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html">indicazione OWASP</a>). Fonti dei consigli individuate il 22/12/2026.</p>
 </footer>
 <script src="core.js"></script>
 <script src="app.js"></script>
 <script src="vault.js"></script>
 <script src="account.js"></script>
+<script src="catalogo.js"></script>
+<script src="ricerca.js"></script>
 </body>
 </html>

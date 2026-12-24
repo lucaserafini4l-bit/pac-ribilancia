@@ -13,6 +13,11 @@ Calcola come modificare le rate mensili del tuo piano di accumulo (PAC) per ripo
 
 Percentuale attuale = valore dello strumento ÷ valore del portafoglio × 100.
 
+### Trovare l'ISIN
+- Ogni riga con un ISIN valido ha il collegamento **Scheda justETF** (costi, indice, composizione; sito esterno).
+- "Cercalo su justETF" apre la loro ricerca.
+- Quando il catalogo è stato generato compare anche la ricerca per nome o ISIN dentro la pagina: un clic aggiunge lo strumento alla tabella.
+
 ### 2. Calcola
 1. Inserisci gli strumenti; usa "+ Aggiungi strumento" se servono altre righe.
 2. Controlla che le percentuali originali e quelle attuali sommino a 100.
@@ -39,6 +44,17 @@ Percentuale attuale = valore dello strumento ÷ valore del portafoglio × 100.
 
 **Dove finiscono i miei dati?** Restano sul tuo dispositivo, cifrati con la tua password. Il nome utente non è cifrato. Chi usa lo stesso browser può cancellarli; altre pagine con la stessa origine (per esempio altri siti sotto lo stesso `utente.github.io`) possono leggere il testo cifrato o cancellarlo.
 
+## Catalogo degli strumenti
+`scripts/genera_catalogo.py` scarica i file ufficiali [ESMA FIRDS](https://registers.esma.europa.eu/publication/searchRegister?core=esma_registers_firds_files) e scrive `catalogo.js`:
+- tutti gli ETF (codice CFI `CE…`) delle sedi di negoziazione UE;
+- gli strumenti quotati su ETFplus di Borsa Italiana (MIC `ETFP`), quindi anche ETC ed ETN.
+
+Lo script legge i file ESMA delle classi C, D ed E (prima lettera del codice CFI).
+
+Il catalogo contiene solo ISIN, nome e tipo. I dati ESMA sono filtrati e riorganizzati da questo progetto; ESMA non lo approva né lo garantisce ([note legali](https://registers.esma.europa.eu/publication/legalNoticePage)). Il file presente nel repository è un segnaposto finché lo script non viene eseguito.
+
+Se il download fallisce, i numeri sono troppo bassi, o il totale, gli ETF o gli ETC/ETN calano di oltre il 20%, lo script non modifica il catalogo.
+
 ## Come calcola
 - V = valore attuale, R = rata mensile, n = mesi, tᵢ = peso originale, cᵢ = peso attuale.
 - Acquisto necessario per strumento: tᵢ × (V + n × R) − cᵢ × V.
@@ -46,10 +62,10 @@ Percentuale attuale = valore dello strumento ÷ valore del portafoglio × 100.
 - Mesi minimi per il ritorno esatto: V × (massimo di cᵢ/tᵢ − 1) / R, arrotondato per eccesso.
 
 ## Limiti
-Prezzi costanti; niente commissioni, minimi d'ordine, quote intere o imposte. Dell'ISIN si controllano forma e cifra finale, non l'esistenza dello strumento. Strumento didattico, non è consulenza finanziaria.
+Prezzi costanti; niente commissioni, minimi d'ordine, quote intere o imposte. Dell'ISIN si controllano forma e cifra finale, non l'esistenza dello strumento. Il catalogo non comprende strumenti quotati solo fuori dall'UE. Strumento didattico, non è consulenza finanziaria.
 
 ## Test
-`node --test`
+`node --test` e `python3 -m unittest discover -s tests`
 
 ## Licenza
 MIT

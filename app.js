@@ -14,9 +14,32 @@ function campo(valore, etichetta, numerico) {
   return td;
 }
 
+function linkScheda() {
+  const a = document.createElement('a');
+  a.className = 'scheda';
+  a.textContent = 'Scheda justETF ↗';
+  a.target = '_blank';
+  a.rel = 'noopener noreferrer';
+  return a;
+}
+
+// Mostra il collegamento solo se l'ISIN è valido.
+function aggiornaLink(a, isin) {
+  const url = PAC.urlScheda(isin);
+  a.hidden = !url;
+  if (url) a.href = url;
+}
+
 function aggiungiRiga(isin = '', nome = '', target = '0', attuale = '0') {
   const tr = document.createElement('tr');
-  tr.append(campo(isin, 'ISIN'), campo(nome, 'Nome strumento'), campo(target, 'Percentuale originale', true), campo(attuale, 'Percentuale attuale', true));
+  const cellaIsin = campo(isin, 'ISIN');
+  const campoIsin = cellaIsin.children[0];
+  const link = linkScheda();
+  campoIsin.aggiorna = () => aggiornaLink(link, campoIsin.value);
+  campoIsin.addEventListener('input', campoIsin.aggiorna);
+  campoIsin.aggiorna();
+  cellaIsin.append(link);
+  tr.append(cellaIsin, campo(nome, 'Nome strumento'), campo(target, 'Percentuale originale', true), campo(attuale, 'Percentuale attuale', true));
   const td = document.createElement('td');
   const b = document.createElement('button');
   b.type = 'button';
@@ -29,6 +52,26 @@ function aggiungiRiga(isin = '', nome = '', target = '0', attuale = '0') {
 }
 
 function nascondi() { document.querySelector('#risultato').hidden = true; }
+
+// Toglie le righe d'esempio o vuote mai toccate (quei pesi non sono dell'utente),
+// poi scrive lo strumento nella prima riga senza ISIN o ne aggiunge una.
+// Restituisce il numero della riga (da 1), oppure 0 se l'ISIN è già presente.
+function inserisciStrumento(isin, nome) {
+  const campi = tr => [...tr.querySelectorAll('input')];
+  if ([...corpo.rows].some(tr => campi(tr)[0].value.trim().toUpperCase() === isin)) return 0;
+  [...corpo.rows]
+    .filter(tr => [...ESEMPIO, RIGA_VUOTA].some(e => campi(tr).every((x, j) => x.value === e[j])))
+    .forEach(tr => tr.remove());
+  const righe = [...corpo.rows].map(campi);
+  const libera = righe.findIndex(x => !x[0].value.trim());
+  if (libera >= 0) {
+    righe[libera][0].value = isin;
+    righe[libera][1].value = nome;
+    righe[libera][0].aggiorna();
+  } else aggiungiRiga(isin, nome);
+  nascondi();
+  return libera >= 0 ? libera + 1 : corpo.rows.length;
+}
 
 function leggiDati() {
   const n = (id, importo) => PAC.leggiNumero(document.querySelector(id).value, importo);
@@ -84,8 +127,9 @@ function mostra(r, d) {
   });
 }
 
-[['', 'ETF azionario globale', '70', '78'], ['', 'ETF obbligazionario', '20', '14'], ['', 'ETC oro', '10', '8']]
-  .forEach(r => aggiungiRiga(...r));
+const ESEMPIO = [['', 'ETF azionario globale', '70', '78'], ['', 'ETF obbligazionario', '20', '14'], ['', 'ETC oro', '10', '8']];
+const RIGA_VUOTA = ['', '', '0', '0'];
+ESEMPIO.forEach(r => aggiungiRiga(...r));
 // Testi del modulo così come scritti, per salvarli e ricaricarli.
 function leggiModulo() {
   const v = id => document.querySelector(id).value;

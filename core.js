@@ -150,7 +150,27 @@
     };
   }
 
-  const api = { isinValido, controllaIsin, leggiNumero, valida, arrotondaCentesimi, distribuisci, mesiMinimi, calcola };
+  // Pagina dello strumento su justETF; '' se l'ISIN non è valido.
+  function urlScheda(isin) {
+    const s = String(isin).trim().toUpperCase();
+    return isinValido(s) ? `https://www.justetf.com/it/etf-profile.html?isin=${s}` : '';
+  }
+
+  const semplifica = t => String(t).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+
+  // voci: [isin, nome, tipo, 1 se quotato su ETFplus]. Tutte le parole devono comparire.
+  function cercaStrumenti(voci, testo, limite = 20) {
+    const parole = semplifica(testo).split(/\s+/).filter(Boolean);
+    if (parole.join('').length < 3) return { trovati: [], totale: 0 };
+    const trovati = voci.filter(v => {
+      const s = semplifica(`${v[0]} ${v[1]}`);
+      return parole.every(p => s.includes(p));
+    });
+    trovati.sort((a, b) => (b[3] - a[3]) || ((b[2] === 'E') - (a[2] === 'E')) || a[1].localeCompare(b[1], 'it'));
+    return { trovati: trovati.slice(0, limite), totale: trovati.length };
+  }
+
+  const api = { urlScheda, cercaStrumenti, isinValido, controllaIsin, leggiNumero, valida, arrotondaCentesimi, distribuisci, mesiMinimi, calcola };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.PAC = api;
 })(this);
