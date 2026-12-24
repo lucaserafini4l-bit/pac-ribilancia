@@ -501,3 +501,97 @@ test('valida: limiti massimi e un messaggio per ogni campo errato', () => {
   assert.equal(e.length, 4);
   for (const re of [/valore/i, /rata/i, /mesi/i, /somma/i]) assert.ok(e.some(x => re.test(x)), String(re));
 });
+
+// ---------- scheda justETF ----------
+const SCHEDA = 'https://www.justetf.com/it/etf-profile.html?isin=';
+
+test('urlScheda: ISIN valido, anche minuscolo o con spazi, porta alla scheda con il solo ISIN', () => {
+  for (const s of ISIN_VERI) {
+    assert.equal(PAC.urlScheda(s), SCHEDA + s);
+    assert.equal(PAC.urlScheda(` ${s.toLowerCase()}\t`), SCHEDA + s);
+  }
+});
+
+test('urlScheda: ISIN errato o testo ostile non produce alcun indirizzo', () => {
+  for (const s of ['', '   ', 'IE00B4L5Y984', 'IE00B4L5Y98', 'IE00B4L5Y983&x=1', 'IE00B4L5Y983#a',
+    'javascript:alert(1)', 'https://example.com', null, undefined, 0]) {
+    assert.equal(PAC.urlScheda(s), '', String(s));
+  }
+});
+
+// ---------- ricerca nel catalogo ----------
+const VOCI = [
+  ['IE00B4L5Y983', 'Core MSCI World UCITS ETF', 'E', 1],
+  ['IE00BDBRDM35', 'Global Aggregate Bond EUR Hedged', 'E', 1],
+  ['IE00B579F325', 'Physical Gold ETC', 'P', 1],
+  ['DE0007164600', 'Société Générale Énergie', 'A', 0]
+];
+const nomi = r => r.trovati.map(v => v[1]);
+
+test('cercaStrumenti: servono almeno 3 caratteri, spazi esclusi', () => {
+  for (const q of ['', '   ', 'co', 'c o', '  e  t  ']) {
+    const r = PAC.cercaStrumenti(VOCI, q);
+    assert.deepEqual(r, { trovati: [], totale: 0 }, JSON.stringify(q));
+  }
+  assert.ok(PAC.cercaStrumenti(VOCI, 'etc').totale > 0);
+});
+
+test('cercaStrumenti: tutte le parole, in qualsiasi ordine', () => {
+  assert.deepEqual(nomi(PAC.cercaStrumenti(VOCI, 'world msci')), [VOCI[0][1]]);
+  assert.deepEqual(nomi(PAC.cercaStrumenti(VOCI, '  MSCI   World ')), [VOCI[0][1]]);
+  assert.equal(PAC.cercaStrumenti(VOCI, 'world bond').totale, 0);
+  assert.equal(PAC.cercaStrumenti(VOCI, 'inesistente').totale, 0);
+});
+
+test('cercaStrumenti: maiuscole e accenti non contano', () => {
+  for (const q of ['societe generale', 'SOCIÉTÉ', 'energie', 'Énergie', 'énergie'.normalize('NFD')]) {
+    assert.deepEqual(nomi(PAC.cercaStrumenti(VOCI, q)), [VOCI[3][1]], q);
+  }
+  assert.deepEqual(nomi(PAC.cercaStrumenti(VOCI, 'wórld')), [VOCI[0][1]]);
+});
+
+test('cercaStrumenti: per ISIN, intero o parziale', () => {
+  for (const q of ['IE00B579F325', 'ie00b579f325', 'b579f']) {
+    assert.deepEqual(nomi(PAC.cercaStrumenti(VOCI, q)), [VOCI[2][1]], q);
+  }
+  assert.deepEqual(nomi(PAC.cercaStrumenti(VOCI, 'ie00 gold')), [VOCI[2][1]]);
+});
+
+test('cercaStrumenti: prima ETFplus, poi gli ETF, poi in ordine alfabetico', () => {
+  const voci = [['1', 'Aaa fondo', 'E', 0], ['2', 'Bbb fondo', 'P', 1], ['3', 'Zzz fondo', 'E', 1],
+    ['4', 'Ddd fondo', 'P', 0], ['5', 'ccc fondo', 'E', 1], ['6', 'Abc fondo', 'A', 0]];
+  const copia = structuredClone(voci);
+  assert.deepEqual(nomi(PAC.cercaStrumenti(voci, 'fondo')),
+    ['ccc fondo', 'Zzz fondo', 'Bbb fondo', 'Aaa fondo', 'Abc fondo', 'Ddd fondo']);
+  assert.deepEqual(voci, copia, 'il catalogo non va riordinato sul posto');
+});
+
+test('cercaStrumenti: al massimo 20 risultati, il totale li conta tutti; limite personalizzabile', () => {
+  const voci = Array.from({ length: 50 }, (_, i) => [`X${i}`, `Fondo ${String(i).padStart(2, '0')}`, 'E', 0]);
+  const r = PAC.cercaStrumenti(voci, 'fondo');
+  assert.equal(r.trovati.length, 20);
+  assert.equal(r.totale, 50);
+  assert.equal(r.trovati[0][1], 'Fondo 00');
+  assert.equal(r.trovati[19][1], 'Fondo 19');
+  assert.equal(PAC.cercaStrumenti(voci, 'fondo', 5).trovati.length, 5);
+});
+
+test('cercaStrumenti: casuale, stessi risultati di un filtro di riferimento', () => {
+  const r = rng(909);
+  const parole = ['world', 'bond', 'gold', 'euro', 'small', 'cap', 'dist', 'acc'];
+  const scegli = a => a[Math.floor(r() * a.length)];
+  const voci = Array.from({ length: 300 }, (_, i) => [`IE${String(i).padStart(10, '0')}`,
+    `${scegli(parole)} ${scegli(parole)} ${scegli(parole)}`.toUpperCase(), scegli(['E', 'P', 'A']), intero(r, 0, 1)]);
+  for (let k = 0; k < 300; k++) {
+    const q = [scegli(parole), scegli(parole)];
+    const attesi = voci.filter(v => q.every(p => `${v[0]} ${v[1]}`.toLowerCase().includes(p)));
+    const out = PAC.cercaStrumenti(voci, q.join(' '), 1000);
+    assert.equal(out.totale, attesi.length, q.join(' '));
+    assert.deepEqual(new Set(out.trovati), new Set(attesi), q.join(' '));
+    for (let i = 1; i < out.trovati.length; i++) {
+      const [a, b] = [out.trovati[i - 1], out.trovati[i]];
+      assert.ok(a[3] >= b[3]);
+      if (a[3] === b[3]) assert.ok((a[2] === 'E') >= (b[2] === 'E'));
+    }
+  }
+});

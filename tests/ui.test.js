@@ -4,7 +4,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
-const { avvia: avviaPagina, html, sorgenti, ISIN, SCRIPT } = require('./harness.js');
+const { avvia: avviaPagina, html, sorgenti, leggi, ISIN, SCRIPT, SCHEDA } = require('./harness.js');
 
 const app = sorgenti['app.js'];
 const avvia = () => avviaPagina().conIsin();
@@ -160,6 +160,163 @@ test('il risultato riporta valore e rata come sono stati letti', () => {
   assert.match(p.sintesi().replace(/\s/g, ' '), /10\.000,00 € di portafoglio e 300,00 € di rata/);
 });
 
+// ---------- scheda justETF per riga ----------
+test('collegamento alla scheda: nascosto finché l\'ISIN non è valido, segue ciò che si scrive', () => {
+  const p = avviaPagina();
+  p.corpo.rows.forEach((_, i) => assert.equal(p.link(i).hidden, true));
+  p.digita(0, 0, ` ${ISIN[0].toLowerCase()} `);
+  assert.equal(p.link(0).hidden, false);
+  assert.equal(p.link(0).href, SCHEDA + ISIN[0]);
+  assert.equal(p.link(1).hidden, true);
+  p.digita(0, 0, ISIN[1]);
+  assert.equal(p.link(0).href, SCHEDA + ISIN[1]);
+  for (const errato of ['IE00B4L5Y98', 'IE00B4L5Y984', '']) {
+    p.digita(0, 0, errato);
+    assert.equal(p.link(0).hidden, true, errato);
+  }
+});
+
+test('collegamento alla scheda: nuova scheda senza referrer, presente anche nelle righe aggiunte', () => {
+  const p = avviaPagina();
+  p.nodi['#aggiungi'].emit('click');
+  p.corpo.rows.forEach((_, i) => {
+    assert.equal(p.corpo.rows[i].querySelectorAll('a').length, 1);
+    assert.equal(p.link(i).target, '_blank');
+    assert.match(p.link(i).rel, /\bnoopener\b/);
+    assert.match(p.link(i).rel, /\bnoreferrer\b/);
+    assert.match(p.link(i).textContent, /justETF/);
+  });
+  p.digita(3, 0, ISIN[3]);
+  assert.equal(p.link(3).href, SCHEDA + ISIN[3]);
+});
+
+// ---------- inserisciStrumento ----------
+const valoriRiga = (p, i) => p.input(i).map(x => x.value);
+
+test('inserisciStrumento: toglie le righe mai toccate e riempie la prima rimasta senza ISIN', () => {
+  const p = avviaPagina();
+  p.input(0)[0].value = ISIN[0];
+  p.input(1)[0].value = '   '; // toccata ma ancora senza ISIN: resta ed è libera
+  assert.equal(p.ctx.inserisciStrumento(ISIN[2], 'Oro fisico'), 2);
+  assert.equal(p.corpo.rows.length, 2); // "ETC oro", mai toccata, se ne va
+  assert.equal(valoriRiga(p, 0)[0], ISIN[0]);
+  assert.deepEqual(valoriRiga(p, 1), [ISIN[2], 'Oro fisico', '20', '14']);
+  assert.equal(p.link(1).hidden, false);
+  assert.equal(p.link(1).href, SCHEDA + ISIN[2]);
+});
+
+test('inserisciStrumento: senza righe libere ne aggiunge una a 0% e nasconde il risultato', () => {
+  const p = avvia();
+  p.invia();
+  assert.equal(p.ctx.inserisciStrumento(ISIN[3], 'Quarto'), 4);
+  assert.equal(p.corpo.rows.length, 4);
+  assert.deepEqual(valoriRiga(p, 3), [ISIN[3], 'Quarto', '0', '0']);
+  assert.equal(p.link(3).href, SCHEDA + ISIN[3]);
+  assert.equal(p.nodi['#risultato'].hidden, true);
+});
+
+test('inserisciStrumento: ISIN già in tabella, anche scritto diversamente: 0 e nessuna modifica', () => {
+  const p = avvia();
+  p.input(1)[0].value = `  ${ISIN[1].toLowerCase()} `;
+  p.input(2)[0].value = ''; // di nuovo riga d'esempio: con un doppione non va comunque tolta
+  const prima = p.modulo();
+  assert.equal(p.ctx.inserisciStrumento(ISIN[1], 'Doppione'), 0);
+  assert.deepEqual(p.modulo(), prima);
+});
+
+test('inserisciStrumento: l\'esempio intatto viene tolto, i suoi pesi non passano allo strumento', () => {
+  const p = avviaPagina();
+  p.invia(); // mostra gli errori sugli ISIN mancanti
+  assert.equal(p.ctx.inserisciStrumento(ISIN[2], 'Oro fisico'), 1);
+  assert.equal(p.corpo.rows.length, 1);
+  assert.deepEqual(valoriRiga(p, 0), [ISIN[2], 'Oro fisico', '0', '0']);
+  assert.equal(p.link(0).href, SCHEDA + ISIN[2]);
+  assert.equal(p.link(0).hidden, false);
+  assert.equal(p.nodi['#risultato'].hidden, true);
+  assert.equal(p.ctx.inserisciStrumento(ISIN[0], 'Azioni'), 2);
+  assert.deepEqual(valoriRiga(p, 1), [ISIN[0], 'Azioni', '0', '0']);
+  assert.deepEqual(valoriRiga(p, 0), [ISIN[2], 'Oro fisico', '0', '0']);
+});
+
+test('inserisciStrumento: basta una cella modificata perché la riga resti; le altre d\'esempio se ne vanno', () => {
+  for (let riga = 0; riga < 3; riga++) {
+    for (let colonna = 0; colonna < 4; colonna++) {
+      const p = avviaPagina();
+      p.input(riga)[colonna].value = [ISIN[1], 'Mio nome', '55', '45'][colonna];
+      const tenuta = p.modulo().righe[riga];
+      const numero = p.ctx.inserisciStrumento(ISIN[3], 'Nuovo');
+      const attese = tenuta[0] === ''
+        ? [[ISIN[3], 'Nuovo', tenuta[2], tenuta[3]]]
+        : [tenuta, [ISIN[3], 'Nuovo', '0', '0']];
+      assert.deepEqual(p.modulo().righe, attese, `cella ${riga},${colonna}`);
+      assert.equal(numero, attese.length, `cella ${riga},${colonna}`);
+    }
+  }
+});
+
+test('inserisciStrumento: solo righe d\'esempio o vuote, anche dopo aggiunte e rimozioni: tolte tutte', () => {
+  const togli = (p, i) => p.corpo.rows[i].querySelectorAll('button')[0].emit('click');
+  const aggiungi = p => p.nodi['#aggiungi'].emit('click');
+  const casi = {
+    'riga d\'esempio tolta': p => togli(p, 0),
+    'riga vuota aggiunta': p => aggiungi(p),
+    'tolta e aggiunte': p => { togli(p, 1); aggiungi(p); aggiungi(p); },
+    'solo righe vuote': p => { aggiungi(p); for (let i = 0; i < 3; i++) togli(p, 0); },
+    'nessuna riga': p => { for (let i = 0; i < 3; i++) togli(p, 0); }
+  };
+  for (const [nome, prepara] of Object.entries(casi)) {
+    const p = avviaPagina();
+    prepara(p);
+    assert.equal(p.ctx.inserisciStrumento(ISIN[3], 'Nuovo'), 1, nome);
+    assert.deepEqual(p.modulo().righe, [[ISIN[3], 'Nuovo', '0', '0']], nome);
+  }
+});
+
+test('inserisciStrumento: le righe modificate restano nell\'ordine, fra righe aggiunte e d\'esempio', () => {
+  const p = avviaPagina();
+  p.nodi['#aggiungi'].emit('click'); // indice 3: vuota e mai toccata
+  p.nodi['#aggiungi'].emit('click'); // indice 4: vuota, poi modificata
+  p.input(0)[0].value = ISIN[0];
+  p.input(2)[2].value = '15';
+  p.input(4)[1].value = 'Mio';
+  assert.equal(p.ctx.inserisciStrumento(ISIN[3], 'Nuovo'), 2);
+  assert.deepEqual(p.modulo().righe, [
+    [ISIN[0], 'ETF azionario globale', '70', '78'],
+    [ISIN[3], 'Nuovo', '15', '8'],
+    ['', 'Mio', '0', '0']
+  ]);
+});
+
+test('CSS: il collegamento nascosto resta nascosto', () => {
+  const css = leggi('style.css').replace(/\/\*[\s\S]*?\*\//g, '');
+  assert.match(css, /a\.scheda:not\(\[hidden\]\)\s*\{[^}]*display\s*:/);
+  // Nessun'altra regola che colpisca il collegamento può imporre display ignorando hidden.
+  for (const [, selettori, corpo] of css.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
+    if (!/(^|[;\s])display\s*:/.test(corpo)) continue;
+    for (const s of selettori.split(',').map(x => x.trim())) {
+      const colpisce = /\.scheda\b/.test(s) || /(^|[\s>+~])a([.:[][^\s>+~]*)?$/.test(s);
+      if (colpisce) assert.match(s, /:not\(\[hidden\]\)/, s);
+    }
+  }
+});
+
+test('unici indirizzi esterni nel codice: la scheda justETF, con il solo ISIN', () => {
+  const indirizzi = Object.values(sorgenti).join('\n').match(/(https?|wss?):\/\/[^\s'"`)]+/g) || [];
+  assert.ok(indirizzi.length > 0);
+  for (const u of indirizzi) assert.ok(u.startsWith(SCHEDA), u);
+});
+
+test('index.html: ricerca nascosta e fuori dal modulo, collegamento a justETF protetto', () => {
+  const inizio = html.search(/<section id="ricerca" hidden>/);
+  assert.ok(inizio > 0, 'la ricerca deve partire nascosta');
+  const fine = html.indexOf('</section>', inizio);
+  assert.ok(fine < html.indexOf('<form id="modulo"'), 'Invio nella ricerca non deve calcolare');
+  assert.match(html.slice(inizio, fine), /id="cerca"/);
+  const esterni = [...html.matchAll(/<a [^>]*href="https:\/\/www\.justetf\.com[^"]*"[^>]*>/g)];
+  assert.ok(esterni.length >= 1);
+  for (const [tag] of esterni) assert.match(tag, /rel="noopener noreferrer"/);
+});
+
 // ---------- index.html ----------
 test('index.html: italiano, viewport e script nell\'ordine giusto', () => {
   assert.match(html, /<html lang="it">/);
@@ -172,7 +329,7 @@ test('index.html: italiano, viewport e script nell\'ordine giusto', () => {
 test('index.html: contiene tutti gli id usati da app.js, senza duplicati', () => {
   const ids = [...html.matchAll(/\sid="([^"]+)"/g)].map(m => m[1]);
   assert.equal(new Set(ids).size, ids.length);
-  for (const m of (app + sorgenti['account.js']).matchAll(/['"]#([A-Za-z0-9]+)/g)) assert.ok(ids.includes(m[1]), `#${m[1]}`);
+  for (const m of (app + sorgenti['account.js'] + sorgenti['ricerca.js']).matchAll(/['"]#([A-Za-z0-9]+)/g)) assert.ok(ids.includes(m[1]), `#${m[1]}`);
 });
 
 test('index.html: consigli sopra il calcolatore, più di uno, ciascuno con fonte https', () => {
@@ -214,7 +371,7 @@ test('CSP: restrittiva, prima delle risorse, e pagina compatibile (niente script
 test('privacy e hosting statico: nessuna chiamata di rete né risorse esterne caricate', () => {
   const tutto = Object.values(sorgenti).join('\n');
   assert.doesNotMatch(tutto, /fetch\s*\(|XMLHttpRequest|sendBeacon|WebSocket|sessionStorage|indexedDB|document\.cookie|console\.|innerHTML/);
-  for (const f of ['core.js', 'app.js', 'vault.js']) assert.doesNotMatch(sorgenti[f], /localStorage/, f);
+  for (const f of ['core.js', 'app.js', 'vault.js', 'ricerca.js']) assert.doesNotMatch(sorgenti[f], /localStorage/, f);
   assert.doesNotMatch(html, /<(script|img|iframe)[^>]+src="(https?:)?\/\//i);
   // rel="canonical" indica solo l'indirizzo della pagina: non carica nulla.
   const senzaCanonical = html.replace(/<link\b[^>]*\srel="canonical"[^>]*>/gi, '');

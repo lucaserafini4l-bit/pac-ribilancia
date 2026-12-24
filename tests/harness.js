@@ -6,8 +6,10 @@ const path = require('node:path');
 const vm = require('node:vm');
 
 const leggi = f => fs.readFileSync(path.join(__dirname, '..', f), 'utf8');
-const SCRIPT = ['core.js', 'app.js', 'vault.js', 'account.js'];
-const sorgenti = Object.fromEntries(SCRIPT.map(f => [f, leggi(f)]));
+const SCRIPT = ['core.js', 'app.js', 'vault.js', 'account.js', 'catalogo.js', 'ricerca.js'];
+// catalogo.js sono dati generati, non codice: resta fuori dalle scansioni dei sorgenti.
+const sorgenti = Object.fromEntries(SCRIPT.filter(f => f !== 'catalogo.js').map(f => [f, leggi(f)]));
+const SCHEDA = 'https://www.justetf.com/it/etf-profile.html?isin=';
 const html = leggi('index.html');
 // ISIN reali con cifra di controllo corretta
 const ISIN = ['IE00B4L5Y983', 'IE00BDBRDM35', 'IE00B579F325', 'US0378331005'];
@@ -60,6 +62,8 @@ function memoria() {
 
 // opzioni.memoria: localStorage condiviso fra più "aperture" della pagina.
 // opzioni.picker: eventuale window.showSaveFilePicker.
+// opzioni.catalogo: window.CATALOGO finto (predefinito null, così i test non dipendono
+// dal catalogo vero). opzioni.catalogoDalFile: esegue invece il catalogo.js del progetto.
 function avvia(opzioni = {}) {
   const nodi = {};
   const nodo = (sel, tag) => (nodi[sel] = new El(tag));
@@ -92,11 +96,20 @@ function avvia(opzioni = {}) {
     confirm: t => { registro.conferme.push(t); return registro.risposta; },
     Option: function (testo, valore) { const o = new El('option'); o.textContent = testo; o.value = valore; return o; }
   });
-  for (const f of SCRIPT) vm.runInContext(sorgenti[f], ctx, { filename: f });
+  for (const f of SCRIPT) {
+    if (f !== 'catalogo.js') vm.runInContext(sorgenti[f], ctx, { filename: f });
+    else if (opzioni.catalogoDalFile) vm.runInContext(leggi(f), ctx, { filename: f });
+    else ctx.window.CATALOGO = 'catalogo' in opzioni ? opzioni.catalogo : null;
+  }
 
   const corpo = nodi['#strumenti tbody'];
   const p = {
-    nodi, corpo, registro, localStorage, pulsantiConto,
+    nodi, corpo, registro, localStorage, pulsantiConto, ctx,
+    link: i => corpo.rows[i].querySelectorAll('a')[0], // scheda justETF della riga
+    digita(i, colonna, valore) { const x = p.input(i)[colonna]; x.value = valore; x.emit('input'); },
+    cerca(testo) { nodi['#cerca'].value = testo; nodi['#cerca'].emit('input'); },
+    voci: () => nodi['#risultatiRicerca'].children, // <li>: [pulsante, collegamento]
+    esitoRicerca: () => nodi['#esitoRicerca'].textContent,
     input: i => corpo.rows[i].querySelectorAll('input'), // [isin, nome, originale, attuale]
     invia: () => nodi['#modulo'].emit('submit'),
     sintesi: () => nodi['#sintesi'].textContent,
@@ -142,4 +155,4 @@ function altera(b64, posizione = 0) {
   return byte.toString('base64');
 }
 
-module.exports = { avvia, memoria, altera, html, sorgenti, leggi, ISIN, SCRIPT };
+module.exports = { avvia, memoria, altera, html, sorgenti, leggi, ISIN, SCRIPT, SCHEDA };
