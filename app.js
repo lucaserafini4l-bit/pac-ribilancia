@@ -115,14 +115,18 @@ function mostra(r, d) {
   paragrafo(`Calcolo su ${eur.format(d.valore)} di portafoglio e ${eur.format(d.rata)} di rata al mese.`);
 
   const testa = document.createElement('tr');
-  ['Strumento', 'Rata attuale', 'Nuova rata', 'Differenza', `Peso dopo ${mesi(d.mesi)}`, 'Originale']
-    .forEach(t => testa.append(cella(t, 'th')));
+  const titoli = ['Strumento', 'Rata attuale', 'Nuova rata', 'Differenza', `Peso dopo ${mesi(d.mesi)}`, 'Originale'];
+  titoli.forEach(t => testa.append(cella(t, 'th')));
   tabella.append(testa);
   r.righe.forEach((x, i) => {
     const tr = document.createElement('tr');
     const segno = x.differenza > 0 ? '+' : '';
     [`${x.nome} (${d.assets[i].isin})`, eur.format(x.rataOriginale), eur.format(x.rataNuova), segno + eur.format(x.differenza), pct(x.pesoFinale), pct(x.target)]
-      .forEach(t => tr.append(cella(t)));
+      .forEach((t, j) => {
+        const td = cella(t);
+        td.setAttribute('data-label', titoli[j]); // su telefono fa da intestazione della cella
+        tr.append(td);
+      });
     tabella.append(tr);
   });
 }
