@@ -306,15 +306,28 @@ test('unici indirizzi esterni nel codice: la scheda justETF, con il solo ISIN', 
   for (const u of indirizzi) assert.ok(u.startsWith(SCHEDA), u);
 });
 
-test('index.html: ricerca nascosta e fuori dal modulo, collegamento a justETF protetto', () => {
-  const inizio = html.search(/<section id="ricerca" hidden>/);
-  assert.ok(inizio > 0, 'la ricerca deve partire nascosta');
+test('index.html: ricerca già visibile e fuori dal modulo, collegamento a justETF protetto', () => {
+  const apertura = html.match(/<section\b[^>]*\sid="ricerca"[^>]*>/);
+  assert.ok(apertura, 'manca la sezione #ricerca');
+  // Visibile già nell'HTML: se comparisse dopo gli script sposterebbe il calcolatore.
+  assert.doesNotMatch(apertura[0], /\shidden\b/);
+  const inizio = apertura.index;
   const fine = html.indexOf('</section>', inizio);
   assert.ok(fine < html.indexOf('<form id="modulo"'), 'Invio nella ricerca non deve calcolare');
   assert.match(html.slice(inizio, fine), /id="cerca"/);
   const esterni = [...html.matchAll(/<a [^>]*href="https:\/\/www\.justetf\.com[^"]*"[^>]*>/g)];
   assert.ok(esterni.length >= 1);
   for (const [tag] of esterni) assert.match(tag, /rel="noopener noreferrer"/);
+});
+
+test('ricerca: ricerca.js la nasconde solo se il catalogo manca o è vuoto; riga informativa con spazio riservato', () => {
+  for (const catalogo of [null, undefined, {}, { dati: [] }, { dati: 'x' }]) {
+    assert.equal(avviaPagina({ catalogo }).nodi['#ricerca'].hidden, true, JSON.stringify(catalogo));
+  }
+  const pieno = { aggiornato: '2026-12-19', dati: [[ISIN[0], 'Prova', 'E', 1]] };
+  assert.equal(avviaPagina({ catalogo: pieno }).nodi['#ricerca'].hidden, false);
+  // Altezza minima: il testo scritto dallo script non deve spingere giù il calcolatore.
+  assert.match(leggi('style.css'), /#infoCatalogo\s*\{[^}]*min-height\s*:\s*[\d.]+(em|rem|px)/);
 });
 
 // ---------- index.html ----------
@@ -332,9 +345,17 @@ test('index.html: contiene tutti gli id usati da app.js, senza duplicati', () =>
   for (const m of (app + sorgenti['account.js'] + sorgenti['ricerca.js']).matchAll(/['"]#([A-Za-z0-9]+)/g)) assert.ok(ids.includes(m[1]), `#${m[1]}`);
 });
 
-test('index.html: consigli sopra il calcolatore, più di uno, ciascuno con fonte https', () => {
-  const inizio = html.indexOf('class="consigli"');
-  assert.ok(inizio > 0 && inizio < html.indexOf('id="modulo"'));
+test('index.html: calcolatore prima dei consigli, collegati da sotto il titolo; più di uno, ciascuno con fonte https', () => {
+  const apertura = html.match(/<section\b[^>]*\sid="consigli"[^>]*>/);
+  assert.ok(apertura, 'manca la sezione id="consigli"');
+  assert.match(apertura[0], /\sclass="consigli"/);
+  const inizio = apertura.index;
+  assert.ok(html.indexOf('id="modulo"') > 0 && html.indexOf('id="modulo"') < inizio, 'il calcolatore viene prima dei consigli');
+  const titolo = html.indexOf('</h1>');
+  const collegamento = html.search(/<a\b[^>]*\shref="#consigli"/);
+  const calcolatore = html.indexOf('<h2>Calcolatore</h2>');
+  assert.ok(titolo > 0 && titolo < collegamento && collegamento < calcolatore,
+    'il collegamento ai consigli sta fra il titolo e il calcolatore');
   const sezione = html.slice(inizio, html.indexOf('</section>', inizio));
   const voci = sezione.match(/<li>[\s\S]*?<\/li>/g) || [];
   assert.ok(voci.length >= 3);

@@ -20,8 +20,13 @@ a.scheda:not([hidden]) { display: block; font-size: .8rem; margin-top: 4px; }
 #risultatiRicerca li { border-bottom: 1px solid var(--bordo); padding: 6px 0; }
 #risultatiRicerca button { width: 100%; text-align: left; overflow-wrap: anywhere; }
 .nota { font-size: .85rem; opacity: .8; }
+#infoCatalogo { min-height: 3em; }
 footer { font-size: .85rem; opacity: .8; margin-top: 32px; }
 @media (max-width: 600px) {
+  #esempio table { font-size: .8rem; }
+  #esempio th, #esempio td { padding: 6px 2px; }
+  #esempio td:nth-child(n+4) { white-space: nowrap; }
+  #infoCatalogo { min-height: 4.5em; }
   #strumenti, #strumenti tbody { display: block; }
   #strumenti thead { display: none; }
   #strumenti tr { display: grid; grid-template-columns: 1fr 1fr auto; align-items: end; border-bottom: 1px solid var(--bordo); }

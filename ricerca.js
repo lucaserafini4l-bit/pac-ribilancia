@@ -2,11 +2,13 @@
 'use strict';
 (function () {
   const catalogo = window.CATALOGO;
-  if (!catalogo || !Array.isArray(catalogo.dati) || !catalogo.dati.length) return;
   const $ = id => document.querySelector(id);
+  if (!catalogo || !Array.isArray(catalogo.dati) || !catalogo.dati.length) {
+    $('#ricerca').hidden = true;
+    return;
+  }
   const TIPI = { E: 'ETF', P: 'ETC/ETN', A: 'altro' };
 
-  $('#ricerca').hidden = false;
   $('#infoCatalogo').textContent = `${catalogo.dati.length.toLocaleString('it-IT')} strumenti. `
     + `Fonte: ESMA FIRDS, dati del ${String(catalogo.aggiornato).split('-').reverse().join('/')}, filtrati da questo progetto. `
     + 'ESMA non approva né garantisce questo strumento.';

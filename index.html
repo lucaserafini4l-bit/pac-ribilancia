@@ -9,34 +9,51 @@
 <meta property="og:title" content="Ribilanciamento PAC senza vendere">
 <meta property="og:description" content="Calcolatore gratuito delle nuove rate del tuo PAC in ETF.">
 <meta property="og:url" content="https://lucaserafini4l-bit.github.io/pac-ribilancia/">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="it_IT">
+<meta property="og:image" content="https://lucaserafini4l-bit.github.io/pac-ribilancia/anteprima.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Ribilancia il tuo PAC senza vendere: calcolatore gratuito delle nuove rate">
+<meta name="twitter:card" content="summary_large_image">
 <meta name="description" content="Calcola le nuove rate mensili del tuo PAC per tornare all'asset allocation originale senza vendere quote.">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
 <h1>Ribilancia il tuo PAC senza vendere</h1>
 
-<section class="consigli">
-<h2>Prima di iniziare con ETF e PAC</h2>
-<ol>
-<li><b>Tieni da parte i soldi che potrebbero servirti presto.</b> Un orizzonte lungo non elimina i rischi: riduce soprattutto quello di dover vendere a prezzi bassi per bisogno di liquidità. [<a href="https://www.consob.it/web/investor-education/orizzonte-temporale">CONSOB, orizzonte temporale</a>]</li>
-<li><b>Definisci per quanto tempo investi e quanto rischio reggi</b> prima di scegliere gli strumenti: a rendimenti attesi più alti corrisponde più rischio. [<a href="https://www.consob.it/web/investor-education/il-percorso-per-l-investimento">CONSOB, il percorso per l'investimento</a>]</li>
-<li><b>Diversifica.</b> Riduce il rischio complessivo, ma non lo elimina. [<a href="https://www.consob.it/web/investor-education/hai-deciso-di-investire-cosa-devi-fare-">CONSOB, hai deciso di investire</a>]</li>
-<li><b>Controlla tutti i costi</b> (del fondo e del broker, anche sulla singola rata): nel tempo riducono il rendimento netto. [<a href="https://www.esma.europa.eu/sites/default/files/2025-11/Factsheet_Total_fund_costs_-_Key_elements_you_need_to_know_before_investing.pdf">ESMA, costi totali dei fondi</a>]</li>
-<li><b>Leggi il documento informativo (KID)</b> e, se restano dubbi, non investire. [<a href="https://www.consob.it/web/investor-education/il-percorso-per-l-investimento">CONSOB</a>]</li>
-<li><b>Verifica che l'intermediario sia autorizzato</b> negli elenchi ufficiali e diffida di rendimenti alti o garantiti. [<a href="https://www.consob.it/web/consob/avvisi-per-i-risparmiatori">CONSOB, avvisi</a>]</li>
-<li><b>Il PAC non garantisce un guadagno e non protegge dalle perdite:</b> è un modo di investire a rate. Il rischio dipende dagli strumenti che compri. [<a href="https://www.money.it/Piano-di-Accumulo-Capitale-cos-e-come-funziona-vantaggi-rischi-guida">Money.it, guida al PAC</a>]</li>
-</ol>
-</section>
+<p>Calcola le nuove rate mensili del tuo PAC in ETF per tornare all’asset allocation originale <b>senza vendere quote</b>. Gratis, anche senza account.</p>
+<p class="nota">Prima volta con ETF e PAC? <a href="#consigli">Leggi i 7 consigli prima di iniziare</a>.</p>
 
-<section>
-<h2>Come si usa</h2>
-<ol>
-<li>Inserisci per ogni strumento ISIN, nome, percentuale originale e attuale (ognuna delle due colonne deve sommare a 100).</li>
-<li>Inserisci valore del portafoglio, rata mensile totale, mesi e soglia, poi premi “Calcola le nuove rate”.</li>
-<li>Imposta le nuove rate sul tuo broker e, finiti i mesi indicati, torna alle rate originali.</li>
-<li>Per ritrovare il portafoglio: crea un account, premi “Salva portafoglio” e, se vuoi un file di riserva, “Salva in cartella”.</li>
-</ol>
-<p><a href="https://github.com/lucaserafini4l-bit/pac-ribilancia#readme">Istruzioni complete</a> · <a href="https://github.com/lucaserafini4l-bit">Il mio profilo GitHub</a></p>
+<h2>Calcolatore</h2>
+<section id="ricerca">
+<label>Cerca un ETF o ETC per nome o ISIN (almeno 3 caratteri)<input id="cerca" type="search" autocomplete="off" maxlength="80"></label>
+<p id="esitoRicerca" role="status"></p>
+<ul id="risultatiRicerca"></ul>
+<p id="infoCatalogo" class="nota"></p>
+</section>
+<p>Non conosci l’ISIN? <a href="https://www.justetf.com/it/search.html?search=ETFS" target="_blank" rel="noopener noreferrer">Cercalo su justETF</a>. Il link “Scheda justETF” sotto ogni ISIN apre costi, indice e composizione (sito esterno).</p>
+<form id="modulo" novalidate>
+<div class="scorri">
+<table id="strumenti">
+<thead><tr><th>ISIN</th><th>Strumento</th><th>Originale %</th><th>Attuale %</th><th></th></tr></thead>
+<tbody></tbody>
+</table>
+</div>
+<p><button type="button" id="aggiungi">+ Aggiungi strumento</button></p>
+<div class="dati">
+<label>Valore attuale del portafoglio (€)<input id="valore" inputmode="decimal" value="10.000"></label>
+<label>Rata mensile totale del PAC (€)<input id="rata" inputmode="decimal" value="300"></label>
+<label>In quanti mesi vuoi riequilibrare<input id="mesi" inputmode="numeric" value="12"></label>
+<label>Non intervenire se lo scostamento è entro (punti %)<input id="soglia" inputmode="decimal" value="2"></label>
+</div>
+<button type="submit">Calcola le nuove rate</button>
+</form>
+
+<section id="risultato" hidden aria-live="polite">
+<h2>Risultato</h2>
+<div id="sintesi"></div>
+<div class="scorri"><table id="esito"></table></div>
 </section>
 
 <section id="conto">
@@ -67,35 +84,59 @@
 <p id="stato" role="status"></p>
 </section>
 
-<h2>Calcolatore</h2>
-<section id="ricerca" hidden>
-<label>Cerca un ETF o ETC per nome o ISIN (almeno 3 caratteri)<input id="cerca" type="search" autocomplete="off" maxlength="80"></label>
-<p id="esitoRicerca" role="status"></p>
-<ul id="risultatiRicerca"></ul>
-<p id="infoCatalogo" class="nota"></p>
+<section>
+<h2>Come si usa</h2>
+<ol>
+<li>Inserisci per ogni strumento ISIN, nome, percentuale originale e attuale (ognuna delle due colonne deve sommare a 100).</li>
+<li>Inserisci valore del portafoglio, rata mensile totale, mesi e soglia, poi premi “Calcola le nuove rate”.</li>
+<li>Imposta le nuove rate sul tuo broker e, finiti i mesi indicati, torna alle rate originali.</li>
+<li>Per ritrovare il portafoglio: crea un account, premi “Salva portafoglio” e, se vuoi un file di riserva, “Salva in cartella”.</li>
+</ol>
+<p><a href="https://github.com/lucaserafini4l-bit/pac-ribilancia#readme">Istruzioni complete</a> · <a href="https://github.com/lucaserafini4l-bit">Il mio profilo GitHub</a></p>
 </section>
-<p>Non conosci l’ISIN? <a href="https://www.justetf.com/it/search.html?search=ETFS" target="_blank" rel="noopener noreferrer">Cercalo su justETF</a>. Il link “Scheda justETF” sotto ogni ISIN apre costi, indice e composizione (sito esterno).</p>
-<form id="modulo" novalidate>
+
+<section id="esempio">
+<h2>Come ribilanciare un PAC senza vendere: un esempio</h2>
+<p>Hai 10.000 € investiti e un PAC da 300 € al mese. Avevi deciso 70% azionario, 20% obbligazionario e 10% oro; oggi sei a 78%, 14% e 8%. Scegli di riequilibrare in 12 mesi.</p>
 <div class="scorri">
-<table id="strumenti">
-<thead><tr><th>ISIN</th><th>Strumento</th><th>Originale %</th><th>Attuale %</th><th></th></tr></thead>
-<tbody></tbody>
+<table>
+<thead><tr><th>Strumento</th><th>Originale</th><th>Attuale</th><th>Rata di partenza</th><th>Nuova rata</th></tr></thead>
+<tbody>
+<tr><td>ETF azionario globale</td><td>70%</td><td>78%</td><td>210,00 €</td><td>143,33 €</td></tr>
+<tr><td>ETF obbligazionario</td><td>20%</td><td>14%</td><td>60,00 €</td><td>110,00 €</td></tr>
+<tr><td>ETC oro</td><td>10%</td><td>8%</td><td>30,00 €</td><td>46,67 €</td></tr>
+</tbody>
 </table>
 </div>
-<p><button type="button" id="aggiungi">+ Aggiungi strumento</button></p>
-<div class="dati">
-<label>Valore attuale del portafoglio (€)<input id="valore" inputmode="decimal" value="10.000"></label>
-<label>Rata mensile totale del PAC (€)<input id="rata" inputmode="decimal" value="300"></label>
-<label>In quanti mesi vuoi riequilibrare<input id="mesi" inputmode="numeric" value="12"></label>
-<label>Non intervenire se lo scostamento è entro (punti %)<input id="soglia" inputmode="decimal" value="2"></label>
-</div>
-<button type="submit">Calcola le nuove rate</button>
-</form>
+<p>La rata totale resta 300 €. Dopo 12 mesi, a prezzi costanti, i pesi tornano a 70%, 20% e 10% senza vendere nulla: a quel punto ripristini le rate di partenza. Per tornare ai pesi originali senza vendere servirebbero almeno 4 mesi: puoi sceglierne di più, come qui.</p>
+<p class="nota">Numeri inventati, a solo scopo didattico.</p>
+</section>
 
-<section id="risultato" hidden aria-live="polite">
-<h2>Risultato</h2>
-<div id="sintesi"></div>
-<div class="scorri"><table id="esito"></table></div>
+<section id="faq">
+<h2>Domande frequenti</h2>
+<h3>Si può ribilanciare un PAC senza vendere?</h3>
+<p>Sì, indirizzando le nuove rate verso gli strumenti sottopesati. Se lo scostamento è grande rispetto alla rata servono più mesi, e il calcolatore dice quanti.</p>
+<h3>Quando va rifatto il calcolo?</h3>
+<p>Il risultato assume prezzi costanti: se i mercati si muovono, ripeti il calcolo ogni pochi mesi.</p>
+<h3>Serve un account?</h3>
+<p>No. Il calcolatore funziona senza; l’account serve solo se vuoi salvare i portafogli, nel browser o in un file cifrato.</p>
+<h3>Un ETF con peso originale 0% può uscire dal portafoglio senza venderlo?</h3>
+<p>No: non riceve nuovi acquisti e, a prezzi costanti, il suo peso diminuisce, ma non arriva a zero.</p>
+<h3>Dove finiscono i miei dati?</h3>
+<p>Restano sul tuo dispositivo; i portafogli salvati sono cifrati con la tua password, il nome utente no. Chi usa lo stesso browser può cancellarli; altre pagine con la stessa origine (per esempio altri siti sotto lo stesso <code>utente.github.io</code>) possono leggere il testo cifrato o cancellarlo.</p>
+</section>
+
+<section id="consigli" class="consigli">
+<h2>Prima di iniziare con ETF e PAC</h2>
+<ol>
+<li><b>Tieni da parte i soldi che potrebbero servirti presto.</b> Un orizzonte lungo non elimina i rischi: riduce soprattutto quello di dover vendere a prezzi bassi per bisogno di liquidità. [<a href="https://www.consob.it/web/investor-education/orizzonte-temporale">CONSOB, orizzonte temporale</a>]</li>
+<li><b>Definisci per quanto tempo investi e quanto rischio reggi</b> prima di scegliere gli strumenti: a rendimenti attesi più alti corrisponde più rischio. [<a href="https://www.consob.it/web/investor-education/il-percorso-per-l-investimento">CONSOB, il percorso per l'investimento</a>]</li>
+<li><b>Diversifica.</b> Riduce il rischio complessivo, ma non lo elimina. [<a href="https://www.consob.it/web/investor-education/hai-deciso-di-investire-cosa-devi-fare-">CONSOB, hai deciso di investire</a>]</li>
+<li><b>Controlla tutti i costi</b> (del fondo e del broker, anche sulla singola rata): nel tempo riducono il rendimento netto. [<a href="https://www.esma.europa.eu/sites/default/files/2025-11/Factsheet_Total_fund_costs_-_Key_elements_you_need_to_know_before_investing.pdf">ESMA, costi totali dei fondi</a>]</li>
+<li><b>Leggi il documento informativo (KID)</b> e, se restano dubbi, non investire. [<a href="https://www.consob.it/web/investor-education/il-percorso-per-l-investimento">CONSOB</a>]</li>
+<li><b>Verifica che l'intermediario sia autorizzato</b> negli elenchi ufficiali e diffida di rendimenti alti o garantiti. [<a href="https://www.consob.it/web/consob/avvisi-per-i-risparmiatori">CONSOB, avvisi</a>]</li>
+<li><b>Il PAC non garantisce un guadagno e non protegge dalle perdite:</b> è un modo di investire a rate. Il rischio dipende dagli strumenti che compri. [<a href="https://www.money.it/Piano-di-Accumulo-Capitale-cos-e-come-funziona-vantaggi-rischi-guida">Money.it, guida al PAC</a>]</li>
+</ol>
 </section>
 
 <footer>

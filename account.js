@@ -163,7 +163,7 @@
     if (!nome) return;
     $('#nomePortafoglio').value = nome;
     scriviModulo(portafogli[nome]);
-    messaggio(`Portafoglio "${nome}" caricato.`);
+    messaggio(`Portafoglio "${nome}" caricato nel calcolatore qui sopra.`);
   });
 
   $('#esci').addEventListener('click', () => {

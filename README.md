@@ -16,7 +16,7 @@ Percentuale attuale = valore dello strumento ÷ valore del portafoglio × 100.
 ### Trovare l'ISIN
 - Ogni riga con un ISIN valido ha il collegamento **Scheda justETF** (costi, indice, composizione; sito esterno).
 - "Cercalo su justETF" apre la loro ricerca.
-- Quando il catalogo è stato generato compare anche la ricerca per nome o ISIN dentro la pagina: un clic aggiunge lo strumento alla tabella.
+- Nella pagina puoi anche cercare per nome o ISIN nel catalogo: un clic aggiunge lo strumento alla tabella.
 
 ### 2. Calcola
 1. Inserisci gli strumenti; usa "+ Aggiungi strumento" se servono altre righe.
@@ -51,7 +51,7 @@ Percentuale attuale = valore dello strumento ÷ valore del portafoglio × 100.
 
 Lo script legge i file ESMA delle classi C, D ed E (prima lettera del codice CFI).
 
-Il catalogo contiene solo ISIN, nome e tipo. I dati ESMA sono filtrati e riorganizzati da questo progetto; ESMA non lo approva né lo garantisce ([note legali](https://registers.esma.europa.eu/publication/legalNoticePage)). Il file presente nel repository è un segnaposto finché lo script non viene eseguito.
+Il catalogo contiene solo ISIN, nome e tipo. I dati ESMA sono filtrati e riorganizzati da questo progetto; ESMA non lo approva né lo garantisce ([note legali](https://registers.esma.europa.eu/publication/legalNoticePage)). Il file presente nel repository è già popolato e la pagina mostra la data dei dati. Non si aggiorna in automatico: si avvia a mano il workflow "Aggiorna catalogo ETF" (scheda Actions).
 
 Se il download fallisce, i numeri sono troppo bassi, o il totale, gli ETF o gli ETC/ETN calano di oltre il 20%, lo script non modifica il catalogo.
 
