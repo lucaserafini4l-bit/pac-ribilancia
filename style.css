@@ -26,6 +26,13 @@ footer { font-size: .85rem; opacity: .8; margin-top: 32px; }
   #esempio table { font-size: .8rem; }
   #esempio th, #esempio td { padding: 6px 2px; }
   #esempio td:nth-child(n+4) { white-space: nowrap; }
+  #esito, #esito tbody { display: block; }
+  #esito tr:first-child { display: none; }
+  #esito tr { display: flex; flex-wrap: wrap; column-gap: 8px; padding: 8px 0; border-bottom: 1px solid var(--bordo); }
+  #esito td { flex: 0 0 calc((100% - 16px) / 3); border: 0; padding: 4px 0; }
+  #esito td:first-child { flex-basis: 100%; min-width: 0; font-weight: 600; overflow-wrap: anywhere; }
+  #esito td:nth-child(n+2) { display: flex; flex-direction: column; justify-content: space-between; font-size: .9rem; }
+  #esito td:nth-child(n+2)::before { content: attr(data-label); display: block; font-size: .75rem; opacity: .8; }
   #infoCatalogo { min-height: 4.5em; }
   #strumenti, #strumenti tbody { display: block; }
   #strumenti thead { display: none; }
